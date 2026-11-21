@@ -20,7 +20,7 @@ number of blocks that you might want to override. The most useful are:
 
 These can be overridden to provide your own branding and links in the top bar of
 the page, as well as in browser window title. The ``wiki/base_site.html``
-template uses Bootstrap 3, so the following example shows how to use this in
+template uses Bootstrap 5, so the following example shows how to use this in
 practice, assuming you want a single link to your home page, and one to the
 wiki. Add the following as ``wiki/base.html`` somewhere in your
 ``TEMPLATE_DIRS``:
@@ -28,6 +28,7 @@ wiki. Add the following as ``wiki/base.html`` somewhere in your
 .. code-block:: html+django
 
    {% extends "wiki/base_site.html" %}
+   {% load static %}
 
    {% block wiki_site_title %} - Wiki{% endblock %}
 
@@ -41,6 +42,55 @@ wiki. Add the following as ``wiki/base.html`` somewhere in your
    {% block wiki_header_navlinks %}
      <li><a href="https://django-wiki.org" class="nav-link px-2 link-secondary">django-wiki</a></li>
    {% endblock %}
+
+Styles and JavaScript
+---------------------
+
+django-wiki ships its styles as SCSS (Bootstrap 5 plus the wiki's own rules) and
+compiles them with django-compressor and django-libsass, see :doc:`installation`.
+The entry point is ``wiki/wiki-bootstrap/wiki.scss``.
+
+To restyle the wiki, write your own SCSS file that sets Bootstrap or wiki
+variables and then imports the wiki. django-libsass resolves imports through
+the staticfiles finders, so the wiki is found by its static path. The wiki's
+color variables are ``!default``, so the values you set first win:
+
+.. code-block:: scss
+
+   // yourapp/static/css/wiki.scss
+   $primary: #c0392b;
+   $font-family-sans-serif: "Inter", system-ui, sans-serif;
+
+   @import "wiki/wiki-bootstrap/wiki";
+
+   // your own rules, with every Bootstrap mixin and variable available
+   .wiki-article blockquote { border-left: 4px solid $primary; }
+
+Then point the ``wiki_stylesheets`` block at it in your ``wiki/base.html``.
+This replaces the wiki's stylesheet rather than adding a second one, so there
+is no need to include ``wiki.scss`` separately or to import compiled CSS:
+
+.. code-block:: html+django
+
+   {% extends "wiki/base_site.html" %}
+   {% load static compress %}
+
+   {% block wiki_stylesheets %}
+   {% compress css %}
+     <link type="text/x-scss" href="{% static 'css/wiki.scss' %}" rel="stylesheet" media="screen">
+   {% endcompress %}
+   {% endblock %}
+
+Code blocks are highlighted with Pygments classes under ``.codehilite``, and
+follow the light and dark color modes. Their background and text color come
+from the ``--wiki-code-bg`` and ``--wiki-code-fg`` custom properties, which can
+be overridden in your SCSS.
+
+Bootstrap's JavaScript is included by ``wiki/base_site.html`` from
+``wiki/js/bootstrap.bundle.js`` (Bootstrap 5.3, Popper included). If your own
+templates loaded ``wiki/bootstrap/js/bootstrap.bundle.min.js`` or
+``wiki/bootstrap/js/bootstrap.min.js``, those files no longer exist; use the
+new path, or skip it entirely on pages that extend ``wiki/base_site.html``.
 
 Site
 ----

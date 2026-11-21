@@ -1,9 +1,10 @@
-$primary:             #0F9B8E;
-$secondary:           #343837;
-$success:             #19647e;
-$info:                #03719C;
-$warning:             #fa9f42; //#1f271b;
-$danger:              #721817;
+// !default so a project can set these before importing this file
+$primary:             #0F9B8E !default;
+$secondary:           #343837 !default;
+$success:             #19647e !default;
+$info:                #03719C !default;
+$warning:             #fa9f42 !default;
+$danger:              #721817 !default;
 
 @import '../bootstrap/bootstrap.scss';
 
@@ -118,8 +119,8 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
 .wiki-article .codehilitetable {
   max-width: 700px;
   max-height: 150px;
-  background-color: #f5f5f5;
-  border-color: #ccc;
+  background-color: var(--wiki-code-bg, var(--bs-tertiary-bg));
+  border-color: var(--bs-border-color);
   border-radius: 4px;
   border-collapse: separate;
   display: block;
@@ -549,13 +550,13 @@ https://github.com/twitter/typeahead.js/issues/378
     border-radius: 6px 0 6px 6px;
 }
 
+// Highlighted blocks get their colors from _codehilite.scss through these
+// properties; plain blocks fall back to the current Bootstrap theme.
 #article-container pre {
-
     padding: 1rem;
-    background-color: #f7f7f9;
+    background-color: var(--wiki-code-bg, var(--bs-tertiary-bg));
+    color: var(--wiki-code-fg, var(--bs-body-color));
     -ms-overflow-style: -ms-autohiding-scrollbar;
-  @extend .text-light;
-  @extend .bg-secondary;
 }
 
 

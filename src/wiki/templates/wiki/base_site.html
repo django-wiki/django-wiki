@@ -9,12 +9,13 @@
   <meta name="author" content="www.django-wiki.org">
 
 {#  <link rel="manifest" href="{% static '' %}">#}
-  <link rel="icon" href="{% static 'wiki/favicon.ico' %}">
-  <meta name="theme-color" content="#712cf9">
+  <link rel="icon" href="{% static 'wiki/img/favicon.svg' %}" type="image/svg+xml">
+  <meta name="theme-color" content="#0F9B8E">
+  {% block wiki_stylesheets %}
   {% compress css %}
       <link type="text/x-scss" href="{% static 'wiki/wiki-bootstrap/wiki.scss' %}" rel="stylesheet" media="screen">
-{#      <link rel="stylesheet" href="/static/wiki/colorbox/example1/colorbox.css" />#}
   {% endcompress %}
+  {% endblock wiki_stylesheets %}
   {% render_block "css" %}
 
 </head>
