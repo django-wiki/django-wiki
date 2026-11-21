@@ -28,4 +28,8 @@ class WikiConfig(AppConfig):
             checks.check_for_fields_in_custom_user_model,
             checks.Tags.fields_in_custom_user_model,
         )
+        register(
+            checks.check_for_compressor_settings,
+            checks.Tags.compressor_settings,
+        )
         load_wiki_plugins()

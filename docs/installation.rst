@@ -156,6 +156,29 @@ Configure COMPRESS_PRECOMPILERS
         ('text/x-scss', 'django_libsass.SassCompiler'),
     )
 
+Configure STATIC_ROOT
+~~~~~~~~~~~~~~~~~~~~~
+
+django-compressor writes the compiled stylesheet to ``COMPRESS_ROOT``, which
+defaults to ``STATIC_ROOT``. One of them must be set, or Django fails to start
+once ``compressor`` is in ``INSTALLED_APPS``:
+
+.. code-block:: python
+
+    STATIC_ROOT = BASE_DIR / 'static'
+
+``compressor.finders.CompressorFinder`` in ``STATICFILES_FINDERS`` is what lets
+``manage.py runserver`` serve the compiled files from there. In production,
+serve ``STATIC_ROOT`` with your web server as usual. If you use
+``COMPRESS_OFFLINE = True``, run ``manage.py compress`` after
+``manage.py collectstatic`` when deploying.
+
+.. note::
+
+    ``python manage.py check`` reports the settings above when they are
+    missing (the ``wiki.E012`` to ``wiki.E015`` errors and the ``wiki.W016``
+    warning), instead of every wiki page failing with a server error.
+
 Database
 ~~~~~~~~
 

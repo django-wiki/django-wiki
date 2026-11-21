@@ -3,6 +3,8 @@ import copy
 from django.conf import settings
 from django.core.checks import Error
 from django.core.checks import registry
+from django.core.checks import Warning
+from django.test import override_settings
 from django.test import TestCase
 from wiki.checks import FIELDS_IN_CUSTOM_USER_MODEL
 from wiki.checks import REQUIRED_CONTEXT_PROCESSORS
@@ -28,6 +30,7 @@ class CheckTests(TestCase):
                 expected_errors = [
                     Error(
                         "needs %s in INSTALLED_APPS" % app[1],
+                        hint=app[3],
                         id="wiki.%s" % app[2],
                     )
                 ]
@@ -113,3 +116,77 @@ class CheckTests(TestCase):
                 tags=[Tags.fields_in_custom_user_model]
             )
             self.assertEqual(errors, [])
+
+
+def _compressor_check_ids():
+    return [
+        error.id
+        for error in registry.run_checks(tags=[Tags.compressor_settings])
+    ]
+
+
+class CompressorCheckTests(TestCase):
+    def test_test_settings_pass(self):
+        self.assertEqual(_compressor_check_ids(), [])
+
+    def test_compressor_not_installed(self):
+        with self.settings(
+            INSTALLED_APPS=_remove(settings.INSTALLED_APPS, "compressor")
+        ):
+            errors = registry.run_checks(tags=[Tags.required_installed_apps])
+            self.assertEqual([e.id for e in errors], ["wiki.E012"])
+            self.assertIn("installation", errors[0].hint)
+
+    def test_staticfiles_not_installed(self):
+        with self.settings(
+            INSTALLED_APPS=_remove(
+                settings.INSTALLED_APPS, "django.contrib.staticfiles"
+            )
+        ):
+            errors = registry.run_checks(tags=[Tags.required_installed_apps])
+            self.assertEqual([e.id for e in errors], ["wiki.E013"])
+            self.assertIn("installation", errors[0].hint)
+
+    @override_settings(COMPRESS_PRECOMPILERS=())
+    def test_no_scss_precompiler(self):
+        self.assertEqual(_compressor_check_ids(), ["wiki.E014"])
+
+    @override_settings(
+        COMPRESS_PRECOMPILERS=(("text/less", "lessc {infile} {outfile}"),)
+    )
+    def test_other_precompiler_only(self):
+        self.assertEqual(_compressor_check_ids(), ["wiki.E014"])
+
+    @override_settings(COMPRESS_PRECOMPILERS=(), COMPRESS_OFFLINE=True)
+    def test_no_scss_precompiler_offline(self):
+        self.assertEqual(_compressor_check_ids(), [])
+
+    @override_settings(STATIC_ROOT=None, COMPRESS_ROOT=None)
+    def test_no_static_root(self):
+        self.assertEqual(_compressor_check_ids(), ["wiki.E015"])
+
+    @override_settings(STATIC_ROOT=None, COMPRESS_ROOT="/srv/compressed")
+    def test_compress_root_without_static_root(self):
+        self.assertEqual(_compressor_check_ids(), [])
+
+    @override_settings(
+        DEBUG=True,
+        STATICFILES_FINDERS=[
+            "django.contrib.staticfiles.finders.FileSystemFinder",
+            "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+        ],
+    )
+    def test_no_compressor_finder(self):
+        errors = registry.run_checks(tags=[Tags.compressor_settings])
+        self.assertEqual([e.id for e in errors], ["wiki.W016"])
+        self.assertIsInstance(errors[0], Warning)
+
+    @override_settings(
+        DEBUG=False,
+        STATICFILES_FINDERS=[
+            "django.contrib.staticfiles.finders.FileSystemFinder",
+            "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+        ],
+    )
+    def test_no_compressor_finder_without_debug(self):
+        self.assertEqual(_compressor_check_ids(), [])
