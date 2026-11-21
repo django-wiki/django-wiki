@@ -8,6 +8,8 @@
 {% include "wiki/includes/breadcrumbs.html" %}
 {% endblock %}
 
+{% block wiki_search %}{% if not urlpath %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block wiki_contents %}
 
 {% if error_type == "ancestors_missing" %}

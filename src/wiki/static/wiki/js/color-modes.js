@@ -7,8 +7,24 @@
 (() => {
   'use strict'
 
-  const getStoredTheme = () => localStorage.getItem('theme')
-  const setStoredTheme = theme => localStorage.setItem('theme', theme)
+  // Namespaced so a host site's own "theme" value can't leak in, and
+  // validated because anything else breaks the toggle below.
+  const STORAGE_KEY = 'django-wiki-theme'
+  const THEMES = ['light', 'dark', 'auto']
+
+  const getStoredTheme = () => {
+    try {
+      const theme = localStorage.getItem(STORAGE_KEY)
+      return THEMES.includes(theme) ? theme : null
+    } catch (e) {
+      return null
+    }
+  }
+  const setStoredTheme = theme => {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme)
+    } catch (e) {}
+  }
 
   const getPreferredTheme = () => {
     const storedTheme = getStoredTheme()
@@ -39,6 +55,9 @@
     const themeSwitcherText = document.querySelector('#bd-theme-text')
     const activeThemeIcon = document.querySelector('.theme-icon-active use')
     const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
+    if (!btnToActive) {
+      return
+    }
     const svgOfActiveBtn = btnToActive.querySelector('svg use').getAttribute('href')
 
     document.querySelectorAll('[data-bs-theme-value]').forEach(element => {

@@ -5,7 +5,7 @@
       <ol class="breadcrumb p-3 bg-body-tertiary rounded-3">
         <li class="breadcrumb-item">
           <a class="link-body-emphasis" href="{% url 'wiki:root' %}">
-            <i class="fa fa-home text-info-emphasis"></i>
+            <i class="fa fa-home wiki-home-icon"></i>
             <span class="visually-hidden">Home</span>
           </a>
         </li>
@@ -65,21 +65,6 @@
 
       </div>
     </div>
-    {% block wiki_search %}
-      <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search" method="GET" action="{% spaceless %}
-            {% if article or urlpath %}
-                {% url 'wiki:search' article_id=article.id path=urlpath.path %}
-              {% else %}
-                {% url 'wiki:search' %}
-              {% endif %}
-            {% endspaceless %}">
-
-        <input name="q" type="search" class="form-control" placeholder="{% spaceless %}
-              {% if article or urlpath %}
-                {% trans "🔎 current article..." %}
-              {% else %}{% trans "🔎 entire wiki..." %}
-              {% endif %}{% endspaceless %}" aria-label="Search">
-      </form>
-    {% endblock wiki_search %}
+    {% include "wiki/includes/searchform.html" %}
   </nav>
 {% endif %}
