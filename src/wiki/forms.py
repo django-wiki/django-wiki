@@ -356,7 +356,7 @@ class SelectWidgetBootstrap(forms.Select):
             attrs = {"class": ""}
         elif "class" not in attrs:
             attrs["class"] = ""
-        attrs["class"] += " form-control"
+        attrs["class"] += " form-select"
 
         super().__init__(attrs, choices)
 
@@ -462,7 +462,7 @@ class PermissionsForm(PluginSettingsFormMixin, forms.ModelForm):
         empty_label=_("(none)"),
         label=_("Group"),
         required=False,
-        widget=forms.Select(attrs={"class": "form-control"}),
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
     if settings.USE_BOOTSTRAP_SELECT_WIDGET:
         group.widget = SelectWidgetBootstrap()
