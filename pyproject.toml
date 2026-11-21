@@ -117,7 +117,6 @@ dependencies = [
     # assert on its output, which changes between Pygments feature releases
     # (2.21 stopped HTML-escaping quotes) — pin so CI doesn't break on drift.
     "pygments==2.21.*",
-    "hatch-build-scripts==0.0.4",
 ]
 
 [tool.hatch.envs.default.scripts]
