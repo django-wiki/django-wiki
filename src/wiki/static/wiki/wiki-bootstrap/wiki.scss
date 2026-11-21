@@ -64,7 +64,7 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
     display: inline-block; /* Fix height problem when next to floating elements */
     .nav-header {
         padding: 3px 10px;
-        border-bottom: 1px solid $gray-200;
+        border-bottom: 1px solid var(--bs-border-color);
         font-weight: bold;
     }
 }
@@ -77,7 +77,7 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
 .wiki-article div.toc > ul,
 .wiki-article div.article-list > ul {
     border-radius: 5px;
-    background-color: $gray-100;
+    background-color: var(--bs-tertiary-bg);
     padding-top: 5px;
 }
 
@@ -89,7 +89,7 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
 .wiki-article div.article-list ul li a {
     padding: 5px 10px;
     display: block;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--bs-border-color);
 }
 
 .wiki-article div.toc ul li:last-child,
@@ -102,10 +102,16 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
      @extend .dropdown-toggle;
 }
 
-.wiki-article a.linknotfound {color: $warning;}
+.wiki-article a.linknotfound {color: var(--bs-warning-text-emphasis);}
 
 .wiki-broken {
   color: darken($danger, 20%);
+}
+
+// $info and $danger are too dark to read on the dark body background
+@include color-mode(dark) {
+    .wiki-label label { color: var(--bs-info-text-emphasis); }
+    .wiki-broken { color: tint-color($danger, 50%); }
 }
 
 .wiki-article pre {
@@ -218,7 +224,7 @@ input[type=file] {float: none; width: auto;}
 
 .notification-item .since {
   font-size: 80%;
-  color: #CCC;
+  color: var(--bs-secondary-color);
 }
 
 .directory-toolbar .filter-clear { margin-right: 10px; position: relative; top: 5px; }
@@ -233,7 +239,7 @@ input[type=file] {float: none; width: auto;}
     display: block;
     width: 18px;
     height: 2px;
-    background-color: rgb(245, 245, 245);
+    background-color: var(--bs-secondary-color);
     border-radius: 1px 1px 1px 1px;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
     margin-top: 3px;
@@ -242,7 +248,7 @@ input[type=file] {float: none; width: auto;}
 
 #article-menu
 {
-  border-bottom: 1px solid #EEE;
+  border-bottom: 1px solid var(--bs-border-color);
   padding-top: 0;
   padding-bottom: 0;
   margin-top: 0px;
@@ -387,15 +393,13 @@ input[type=file] {float: none; width: auto;}
     padding: 19px 15px 20px 0;
     margin-top: 20px;
     margin-bottom: 20px;
-    background-color: rgb(245, 245, 245);
-    border-top: 1px solid rgb(229, 229, 229);
     float: none;
 }
 
 // Assuming it's a nested icon
 .panel-heading .icon
 {
-    color: #444;
+    color: var(--bs-secondary-color);
     font-size: 75%;
 }
 
@@ -498,6 +502,32 @@ https://github.com/twitter/typeahead.js/issues/378
 }
 
 
+/******************************
+ THIRD-PARTY WIDGETS IN DARK MODE
+*******************************/
+
+@include color-mode(dark) {
+    // Dark glyphs on transparent PNGs. hue-rotate keeps the colored icons'
+    // hues after the invert.
+    .markItUpHeader > ul > li > a {
+        filter: invert(1) hue-rotate(180deg);
+    }
+
+    // select2.min.css hard-codes a white dropdown
+    .select2-dropdown,
+    .select2-container--default .select2-selection--single {
+        background-color: var(--bs-body-bg);
+        border-color: var(--bs-border-color);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: var(--bs-body-color);
+    }
+    .select2-container--default .select2-results__option[aria-selected=true] {
+        background-color: var(--bs-secondary-bg);
+    }
+}
+
+
 /**
 * Allow dropdowns in dropdowns to make nice submenus (for article selection in the tree)
 */
@@ -529,13 +559,13 @@ https://github.com/twitter/typeahead.js/issues/378
     border-color: transparent;
     border-style: solid;
     border-width: 5px 0 5px 5px;
-    border-left-color: #ccc;
+    border-left-color: var(--bs-secondary-color);
     margin-top: 5px;
     margin-right: -10px;
 }
 
 .dropdown-submenu:hover>a:after {
-    border-left-color: #fff;
+    border-left-color: var(--bs-emphasis-color);
 }
 
 .dropdown-submenu.float-left {

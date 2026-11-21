@@ -23,8 +23,14 @@
   tr.delete td {
     background-color: #FDC;
   }
+  [data-bs-theme=dark] tr.insert td {
+    background-color: #0a3622;
+  }
+  [data-bs-theme=dark] tr.delete td {
+    background-color: #58151c;
+  }
   tr.equal td {
-    background-color: #F2F2F2;
+    background-color: var(--bs-tertiary-bg);
   }
 
   .diff-container td {
@@ -33,14 +39,14 @@
   .diff-container td,
   .diff-container th {
     padding: 2px 7px;
-    border-right: 1px solid #DDD;
+    border-right: 1px solid var(--bs-border-color);
   }
   .diff-container td:last-child,
   .diff-container th:last-child {
     border-right: none;
   }
   .diff-container table {
-    border-top: 1px solid #DDD;
+    border-top: 1px solid var(--bs-border-color);
   }
 </style>
 {% endaddtoblock %}
@@ -53,7 +59,7 @@
   <div class="tab-content" style="overflow: visible;">
     {% for revision in revisions %}
       <div class="" id="accordion{{ revision.revision_number }}">
-        <div class="card bg-light">
+        <div class="card bg-body-tertiary">
           <div class="card-body">
             <a class="wiki-card-toggle" data-revision="{{ revision.revision_number }}" data-json-url="{% url 'wiki:diff' revision.id %}"  style="float: left;" href="#collapse{{ revision.revision_number }}">
               {% if revision == article.current_revision %}
