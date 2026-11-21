@@ -62,7 +62,7 @@
                 <i class="fa fa-plus"></i>
               {% endif %}
               {% include "wiki/includes/revision_info.html" with current_revision=article.current_revision %}
-              <div class="text-muted-light">
+              <div class="text-body-secondary">
                 <small>
                 {% if revision.user_message %}
                   {{ revision.user_message }}
@@ -122,7 +122,7 @@
 
     {% if revisions.count > 1 and article|can_write:user and not article.current_revision.locked %}
 
-    <div class="form-group form-actions">
+    <div class="form-actions">
       <div class="float-end">
         <button type="submit" name="preview" value="1" class="btn btn-secondary" onclick="$('#mergeModal').modal('show'); this.form.target='mergeWindow'; this.form.action=$('input[type=radio]:checked').attr('merge-button-href'); $('.merge-revision-commit').attr('href', $('input[type=radio]:checked').attr('merge-button-commit-href'))">
           <span class="fa fa-random"></span>

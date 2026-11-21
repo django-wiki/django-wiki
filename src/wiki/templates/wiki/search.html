@@ -18,11 +18,9 @@
     {% endif %}
     <div class="input-group">
       <input type="search" class="form-control search-query" name="q" value="{{ search_query }}" />
-      <span class="input-group-append">
-        <button class="btn btn-secondary" type="submit">
-          <span class="fa fa-search"></span>
-        </button>
-      </span>
+      <button class="btn btn-secondary" type="submit">
+        <span class="fa fa-search"></span>
+      </button>
     </div>
   </div>
   <p>{% blocktrans with paginator.object_list.count as cnt %}Your search returned <strong>{{ cnt }}</strong> results.{% endblocktrans %}</p>

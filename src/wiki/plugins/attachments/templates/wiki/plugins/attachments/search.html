@@ -11,12 +11,10 @@
 <form method="GET" action="{% url 'wiki:attachments_search' path=urlpath.path article_id=article.id %}" class="form-search">
   <div class="input-group">
     {{ search_form.query }}
-    <span class="input-group-btn">
-      <button class="btn btn-secondary">
-        <span class="fa fa-search"></span>
-        {% trans "Search files and articles" %}
-      </button>
-    </span>
+    <button class="btn btn-secondary">
+      <span class="fa fa-search"></span>
+      {% trans "Search files and articles" %}
+    </button>
   </div>
 </form>
 
@@ -41,7 +39,7 @@
     </td>
     <td>
       {{ attachment.current_revision.created }}
-      {% if attachment.current_revision.deleted %}<span class="badge badge-important">{% trans "deleted" %}</span>{% endif %}
+      {% if attachment.current_revision.deleted %}<span class="badge bg-danger">{% trans "deleted" %}</span>{% endif %}
     </td>
     <td>
       {% include "wiki/includes/revision_info.html" with revision=attachment.current_revision hidedate=1 hidenumber=1 %}
