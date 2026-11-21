@@ -2,6 +2,8 @@
 {% load wiki_tags i18n humanize %}
 
 
+{% block wiki_search %}{% endblock %}
+
 {% block wiki_pagetitle %}{% trans "Search results for:" %} {{ search_query }}{% endblock %}
 
 {% block wiki_contents %}
@@ -10,7 +12,7 @@
 
 <form class="form-search directory-toolbar">
 <p class="lead">
-  <div class="float-right">
+  <div class="float-end">
     {% if urlpath %}
       {% trans "Searching in" %} {{ urlpath.article }}
     {% else %}
@@ -18,11 +20,9 @@
     {% endif %}
     <div class="input-group">
       <input type="search" class="form-control search-query" name="q" value="{{ search_query }}" />
-      <span class="input-group-append">
-        <button class="btn btn-secondary" type="submit">
-          <span class="fa fa-search"></span>
-        </button>
-      </span>
+      <button class="btn btn-secondary" type="submit">
+        <span class="fa fa-search"></span>
+      </button>
     </div>
   </div>
   <p>{% blocktrans with paginator.object_list.count as cnt %}Your search returned <strong>{{ cnt }}</strong> results.{% endblocktrans %}</p>

@@ -67,17 +67,36 @@ Configuration
 Configure ``settings.INSTALLED_APPS``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The following applications should be listed - NB! it's important to
-maintain the order due to database relational constraints:
+There are several applications that need be listed in ``settings.INSTALLED_APPS``. You need either 'sorl.thumbnail' or 'easythumbnails' library installed.
+See above in the 'Installing' section.
+
+There are a few outside packages required that are outside of this project:
+
+* `django_nyt <https://github.com/django-wiki/django-nyt>`_ - Notification System
+* `mptt <https://github.com/django-mptt/django-mptt>`_ - Modified Pre-order Traversal Tree
+* `sekizai <https://github.com/django-cms/django-sekizai>`_ - Allows 'placeholders' in template blocks
+* `django-compressor <https://github.com/django-compressor/django-compressor>`_ and
+  `django-libsass <https://github.com/torchbox/django-libsass>`_ - Compile the SCSS
+* Thumbnail library - two to choose from. Don't ever let anyone tell you how to thumbnail 😉.
+
+  - `sorl.thumbnail <https://github.com/jazzband/sorl-thumbnail>`_
+  - `easythumbnails <https://github.com/SmileyChris/easy-thumbnails>`_
+
+NB! it's important to maintain the order due to database relational constraints.
+``django.contrib.staticfiles`` is needed too, since django-compressor uses its
+finders to locate the wiki's SCSS sources:
 
 .. code-block:: python
 
     'django.contrib.sites.apps.SitesConfig',
+    'django.contrib.staticfiles',
     'django.contrib.humanize.apps.HumanizeConfig',
     'django_nyt.apps.DjangoNytConfig',
     'mptt',
     'sekizai',
     'sorl.thumbnail',
+    'compressor',
+
     'wiki.apps.WikiConfig',
     'wiki.plugins.attachments.apps.AttachmentsConfig',
     'wiki.plugins.notifications.apps.NotificationsConfig',
@@ -116,6 +135,49 @@ to see the current default setting for this variable.
             },
         },
     ]
+
+Configure STATICFILES_FINDERS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    STATICFILES_FINDERS = (
+        'django.contrib.staticfiles.finders.FileSystemFinder',
+        'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+        'compressor.finders.CompressorFinder',
+    )
+
+Configure COMPRESS_PRECOMPILERS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+    COMPRESS_PRECOMPILERS = (
+        ('text/x-scss', 'django_libsass.SassCompiler'),
+    )
+
+Configure STATIC_ROOT
+~~~~~~~~~~~~~~~~~~~~~
+
+django-compressor writes the compiled stylesheet to ``COMPRESS_ROOT``, which
+defaults to ``STATIC_ROOT``. One of them must be set, or Django fails to start
+once ``compressor`` is in ``INSTALLED_APPS``:
+
+.. code-block:: python
+
+    STATIC_ROOT = BASE_DIR / 'static'
+
+``compressor.finders.CompressorFinder`` in ``STATICFILES_FINDERS`` is what lets
+``manage.py runserver`` serve the compiled files from there. In production,
+serve ``STATIC_ROOT`` with your web server as usual. If you use
+``COMPRESS_OFFLINE = True``, run ``manage.py compress`` after
+``manage.py collectstatic`` when deploying.
+
+.. note::
+
+    ``python manage.py check`` reports the settings above when they are
+    missing (the ``wiki.E012`` to ``wiki.E015`` errors and the ``wiki.W016``
+    warning), instead of every wiki page failing with a server error.
 
 Database
 ~~~~~~~~

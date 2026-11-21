@@ -8,15 +8,17 @@
 {% include "wiki/includes/breadcrumbs.html" %}
 {% endblock %}
 
+{% block wiki_search %}{% if not urlpath %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block wiki_contents %}
 
   <div id="article-container">
    <nav id="article-menu" class="navbar navbar-expand-md nav-pills">
     <ul class="navbar-nav w-75">
-    <li class="float-left nav-item" id="article-title-li">
+    <li class="float-start nav-item" id="article-title-li">
         <h1 id="article-title">
           {{ article.current_revision.title }}
-          <small style="font-size: 14px;">
+          <small class="fs-6">
             {% if urlpath.parent %}
             <a href="{% url 'wiki:get' path=urlpath.path %}" class="nav-link"><span class="fa fa-bookmark"></span> {{ urlpath.slug }}</a>
             {% endif %}

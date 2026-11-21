@@ -1,0 +1,21 @@
+{% load i18n %}
+<form class="{{ form_class|default:'col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3' }}" role="search" method="GET" action="{% spaceless %}
+      {% if article or urlpath %}
+        {% url 'wiki:search' article_id=article.id path=urlpath.path %}
+      {% else %}
+        {% url 'wiki:search' %}
+      {% endif %}
+    {% endspaceless %}">
+  <div class="input-group">
+    <input name="q" type="search" class="form-control" aria-label="{% trans "Search" %}" placeholder="{% spaceless %}
+        {% if article or urlpath %}
+          {% trans "Search from current article..." %}
+        {% else %}
+          {% trans "Search whole wiki..." %}
+        {% endif %}
+      {% endspaceless %}">
+    <button class="btn {{ button_class|default:'btn-secondary' }}" type="submit" aria-label="{% trans "Search" %}">
+      <span class="fa fa-search" aria-hidden="true"></span>
+    </button>
+  </div>
+</form>

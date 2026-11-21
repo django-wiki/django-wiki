@@ -5,17 +5,17 @@
 {% block wiki_pagetitle %}{% trans "Purge deletion" %}: {{ image }}{% endblock %}
 
 {% block wiki_contents_tab %}
-  {% thumbnail image.current_revision.imagerevision.image "250x250" as thumb %}
-    <p class="thumbnail float-right">
+    <p class="thumbnail float-end">
+      {% thumbnail image.current_revision.imagerevision.image "250x250" as thumb %}
       <img src="{{ thumb.url }}" alt="{{ revision.get_filename }}" />
+      {% endthumbnail %}
     </p>
-  {% endthumbnail %}
   <p class="lead">
     {% trans "Purge image: Completely remove image file and all revisions." %}
   </p>
   <form method="POST" class="form-horizontal" enctype="multipart/form-data">
     {% wiki_form form %}
-    <div class="form-group form-actions">
+    <div class="form-actions">
       <div class="col-lg-2"></div>
       <div class="col-lg-10">
         <a href="{% url 'wiki:images_index' path=urlpath.path article_id=article.id %}" class="btn btn-secondary">

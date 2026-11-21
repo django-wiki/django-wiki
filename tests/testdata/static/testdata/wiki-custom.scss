@@ -1,0 +1,5 @@
+// A project stylesheet that restyles the wiki, as described in
+// docs/customization.rst. It lives outside wiki/wiki-bootstrap/ on purpose.
+$primary: #c0392b;
+
+@import "wiki/wiki-bootstrap/wiki";
