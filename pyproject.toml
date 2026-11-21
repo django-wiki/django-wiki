@@ -78,7 +78,7 @@ docs = [
     "sphinx_rtd_theme>=2.0.0",
 ]
 pygments = [
-    "Pygments<=2.19.0"
+    "Pygments",
 ]
 
 [project.urls]
