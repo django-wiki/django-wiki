@@ -11,7 +11,7 @@
     left:0;
 }
 .twitter-typeahead .tt-hint {
-    color:#a1a1a1;
+    color: var(--bs-secondary-color);
     z-index: 1;
     padding: 6px 12px;
     border:1px solid transparent;
@@ -31,9 +31,8 @@
     min-width: 160px;
     margin-top: 2px;
     padding: 5px 0;
-    background-color: #fff;
-    border: 1px solid #ccc;
-    border: 1px solid rgba(0,0,0,.2);
+    background-color: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color-translucent);
     *border-right-width: 2px;
     *border-bottom-width: 2px;
     -webkit-border-radius: 6px;
