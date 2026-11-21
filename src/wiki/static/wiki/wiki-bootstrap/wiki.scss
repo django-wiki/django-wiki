@@ -463,8 +463,26 @@ input[type=file] {float: none; width: auto;}
  ICONS
 *******************************/
 
+// The webfont URLs must not be relative: compressor resolves relative url()s
+// against the file it compiled, which is a project's own SCSS when that SCSS
+// imports this one. django-libsass provides static(), which resolves through
+// the staticfiles storage like the {% static %} tag (so STATIC_URL can be a
+// CDN). The trailing slash keeps ManifestStaticFilesStorage from looking the
+// directory up in its manifest; it is stripped again because Font Awesome
+// adds its own. Without static() (LIBSASS_CUSTOM_FUNCTIONS replaced), fall
+// back to the relative path, which is only right for this file as the entry.
+@function wiki-strip-trailing-slash($path) {
+    @if str-slice($path, -1) == "/" {
+        @return str-slice($path, 1, -2);
+    }
+    @return $path;
+}
+$fa-font-path: if(
+    function-exists(static),
+    wiki-strip-trailing-slash(static("wiki/font-awesome/webfonts/")),
+    "../font-awesome/webfonts"
+) !default;
 @import "../font-awesome/scss/fontawesome";
-$fa-font-path: "../font-awesome/webfonts";
 @import "../font-awesome/scss/regular";
 @import "../font-awesome/scss/solid";
 

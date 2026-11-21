@@ -81,6 +81,19 @@ is no need to include ``wiki.scss`` separately or to import compiled CSS:
    {% endcompress %}
    {% endblock %}
 
+The Font Awesome webfonts are located with django-libsass's ``static()`` SCSS
+function, so their URLs follow ``STATIC_URL`` (a CDN included) no matter where
+your SCSS file lives. If you set ``LIBSASS_CUSTOM_FUNCTIONS``, keep
+``'static': django_libsass.static`` in it, otherwise the icons only load when
+``wiki.scss`` itself is the compiled file. To serve the webfonts from somewhere
+else, set ``$fa-font-path`` before the import:
+
+.. code-block:: scss
+
+   $fa-font-path: "https://fonts.example.com/font-awesome/webfonts";
+
+   @import "wiki/wiki-bootstrap/wiki";
+
 Code blocks are highlighted with Pygments classes under ``.codehilite``, and
 follow the light and dark color modes. Their background and text color come
 from the ``--wiki-code-bg`` and ``--wiki-code-fg`` custom properties, which can
