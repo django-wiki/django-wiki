@@ -320,13 +320,19 @@ input[type=file] {float: none; width: auto;}
 *******************************/
 
 /* Special form class that just has 100% width elements */
-.wiki-form-block input[type='text'],
-.wiki-form-block select
-
+.wiki-form-block input[type='text']
 {
     display: block;
     width: auto;
     @extend .form-control;
+}
+
+// selects need .form-select in Bootstrap 5, .form-control drops the arrow
+.wiki-form-block select
+{
+    display: block;
+    width: auto;
+    @extend .form-select;
 }
 
 /* General styling, any kind of form input */
@@ -348,10 +354,16 @@ input[type=file] {float: none; width: auto;}
 .form-horizontal .wiki-control input[type='text'],
 .form-horizontal .wiki-control input[type='password'],
 .form-horizontal .wiki-control input[type='email'],
-.form-horizontal .wiki-control select,
 .form-horizontal .wiki-control textarea
 {
     @extend .form-control;
+    width: 280px;
+    display: inline-block;
+}
+
+.form-horizontal .wiki-control select
+{
+    @extend .form-select;
     width: 280px;
     display: inline-block;
 }
@@ -376,11 +388,17 @@ input[type=file] {float: none; width: auto;}
 }
 
 .form-vertical .wiki-control input[type='text'],
-.form-vertical .wiki-control select,
 .form-vertical .wiki-control textarea
 {
     @extend .form-control;
     width: 95%; /* make room for an asterix */
+    display: inline-block;
+}
+
+.form-vertical .wiki-control select
+{
+    @extend .form-select;
+    width: 95%;
     display: inline-block;
 }
 
@@ -409,7 +427,7 @@ input[type=file] {float: none; width: auto;}
     font-size: 75%;
 }
 
-// Fix small select height caused by .form-control
+// Multi-row selects size themselves
 .wiki-control {
     select[multiple],
     select[size] {
