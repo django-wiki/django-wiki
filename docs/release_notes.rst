@@ -23,6 +23,88 @@ Release plan
 - **0.4.x** supports Django 1.11 and Django 2.1 and Python 3.4+.
 - **0.3.x** series suppors Django 1.11. As with the upstream Django release, 0.3 was be the last series with Python 2.7 support.
 
+0.14
+----
+
+Unreleased
+
+.. warning::
+
+  This release moves from Bootstrap 4 to Bootstrap 5, and the stylesheet is no longer
+  distributed pre-built. It is compiled from SCSS by django-compressor and django-libsass,
+  which need new settings in your project before the wiki will render, see *Changed* below
+  and :doc:`installation`. If you have overridden django-wiki's templates, many CSS class
+  names and ``data-*`` attributes have changed. Please refer to the
+  `Bootstrap 5 migration guide <https://getbootstrap.com/docs/5.3/migration/>`__.
+
+Added
+~~~~~
+
+* Bootstrap 5.3.3 replaces Bootstrap 4.6 :url-issue:`1380` (Ryan Malloy)
+* Light, dark and automatic color modes, switched from a toggle in the bottom right corner
+  of every page. The choice is remembered in the browser's ``localStorage`` :url-issue:`1380` (Ryan Malloy)
+* Code highlighting follows the color mode, using the Pygments ``default`` style in light
+  mode and ``github-dark`` in dark mode. The code block background and text colors come from
+  the ``--wiki-code-bg`` and ``--wiki-code-fg`` CSS custom properties :url-issue:`1380` (Ryan Malloy)
+* New ``wiki_stylesheets`` block in ``wiki/base_site.html``, and the wiki's color variables
+  are now ``!default``, so a project can set Bootstrap or wiki variables in its own SCSS and
+  then ``@import "wiki/wiki-bootstrap/wiki"``. See :doc:`customization` :url-issue:`1380` (Ryan Malloy)
+* New ``wiki_about`` and ``footer_links`` blocks in ``wiki/base_site.html`` :url-issue:`1380` (Ryan Malloy)
+* New logo ``wiki/img/django-wiki-logo.svg`` and SVG favicon ``wiki/img/favicon.svg`` :url-issue:`1380` (Ryan Malloy)
+* Optional extra ``wiki[pygments]`` installs Pygments for the ``codehilite`` Markdown extension :url-issue:`1380` (Ryan Malloy)
+
+Changed
+~~~~~~~
+
+* SCSS is compiled by django-compressor and django-libsass, on the first request that needs
+  it or ahead of time with django-compressor's offline compression. Both packages are new
+  dependencies (``django-compressor>=4.6,<5`` and ``django-libsass>=0.9``). Your settings
+  need the following, see :doc:`installation` :url-issue:`1380` (Ryan Malloy)
+
+  * ``django.contrib.staticfiles`` and ``compressor`` in ``INSTALLED_APPS``. Without
+    ``compressor``, every wiki page fails to render, since ``wiki/base_site.html`` loads the
+    ``compress`` template tag library.
+  * ``compressor.finders.CompressorFinder`` added to ``STATICFILES_FINDERS``.
+  * ``COMPRESS_PRECOMPILERS = (('text/x-scss', 'django_libsass.SassCompiler'),)``
+  * ``STATIC_ROOT`` (or ``COMPRESS_ROOT``) must be set, because django-compressor writes the
+    compiled files there. Either the web server process can write to it, or you set
+    ``COMPRESS_OFFLINE = True`` and run ``python manage.py compress`` when deploying.
+
+* The SCSS sources moved: Bootstrap 5 is in ``wiki/bootstrap/`` (previously
+  ``wiki/bootstrap/scss/``) and the wiki's own rules are in ``wiki/wiki-bootstrap/``, with
+  ``wiki/wiki-bootstrap/wiki.scss`` as the entry point :url-issue:`1380` (Ryan Malloy)
+* Bootstrap's JavaScript, with Popper included, is loaded from ``wiki/js/bootstrap.bundle.js``.
+  ``wiki/base_site.html`` no longer loads ``wiki/js/popper.js``, and its scripts are now
+  inside a ``{% compress js %}`` block :url-issue:`1380` (Ryan Malloy)
+* All templates use Bootstrap 5 class names and ``data-bs-*`` attributes. Markup produced by
+  the images plugin uses ``float-start`` and ``float-end`` instead of ``float-left`` and
+  ``float-right`` :url-issue:`1380` (Ryan Malloy)
+* The header in ``wiki/base_site.html`` is rebuilt. ``wiki_header_branding`` shows the new
+  logo. ``wiki_header_navlinks`` is empty by default and is rendered inside a
+  ``<ul class="nav">``, so an override should output ``<li>`` items rather than its own list.
+  The "Home" link is gone, "About" moved into the user menu (the ``wiki_about`` block), and
+  "Log in" and "Sign up" moved into that menu too :url-issue:`1380` (Ryan Malloy)
+* The search box moved from the header into the breadcrumb bar
+  (``wiki/includes/breadcrumbs.html``), so it is shown on article pages only :url-issue:`1380` (Ryan Malloy)
+* The footer is redesigned, and no longer carries the GPLv3 license sentence :url-issue:`1380` (Ryan Malloy)
+
+Removed
+~~~~~~~
+
+* The pre-built stylesheet ``wiki/bootstrap/css/wiki-bootstrap.min.css`` :url-issue:`1380` (Ryan Malloy)
+* ``wiki/bootstrap/js/bootstrap.bundle.min.js`` and ``wiki/bootstrap/js/bootstrap.min.js``,
+  with their source maps. Use ``wiki/js/bootstrap.bundle.js`` instead, or nothing on pages that
+  extend ``wiki/base_site.html`` :url-issue:`1380` (Ryan Malloy)
+* The Bootstrap 4 SCSS sources under ``wiki/bootstrap/scss/`` :url-issue:`1380` (Ryan Malloy)
+* The Hatch build hook that compiled the stylesheet with ``pysassc``, and the
+  ``hatch-build-scripts`` build requirement :url-issue:`1380` (Ryan Malloy)
+
+Translations
+~~~~~~~~~~~~
+
+* The search box placeholders and the footer text changed, so those strings need new
+  translations.
+
 0.13.0
 ------
 
