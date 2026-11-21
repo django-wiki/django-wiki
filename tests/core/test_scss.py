@@ -86,7 +86,8 @@ class FontAwesomeFontPathTests(SimpleTestCase):
         css = self.compile("testdata/wiki-custom-fonts.scss")
         for url in self.font_urls(css):
             self.assertTrue(
-                url.startswith("https://fonts.example.com/fa/fa-solid-900"), url
+                url.startswith("https://fonts.example.com/fa/fa-solid-900"),
+                url,
             )
 
     def test_without_static_function(self):
