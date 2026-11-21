@@ -17,6 +17,7 @@
   {% endcompress %}
   {% endblock wiki_stylesheets %}
   {% render_block "css" %}
+  <script src="{% static 'wiki/js/color-modes.js' %}"></script>
 
 </head>
 
@@ -86,6 +87,10 @@
           {% block wiki_header_navlinks %}
           {% endblock wiki_header_navlinks %}
         </ul>
+
+        {% block wiki_search %}
+          {% include "wiki/includes/searchform.html" with button_class="btn-outline-light" %}
+        {% endblock wiki_search %}
 
         <div class="dropdown text-end">
           <a href="#" class="d-block link-light text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -162,7 +167,7 @@
             <img src="{% static "wiki/img/favicon.svg" %}" height="24" width="24" alt="">
           </a>
         {% endblock %}
-        <span class="mb-3 mb-md-0 text-body-secondary"><a class="text-decoration-none" href="https://github.com/django-wiki/django-wiki">Powered by django-wiki</a></span>
+        <span class="mb-3 mb-md-0 text-body-secondary">{% blocktrans %}Powered by <a href="http://www.django-wiki.org">django-wiki</a>, an open source application under the <a href="http://www.gnu.org/licenses/quick-guide-gplv3.html">GPLv3</a> license. Let knowledge be the cure.{% endblocktrans %}</span>
       </div>
       {% block wiki_footer_prepend %}{% endblock %}
 
@@ -177,7 +182,6 @@
 
 {% compress js %}
   <script src="{% static "wiki/js/bootstrap.bundle.js" %}"></script>
-  <script src="{% static "wiki/js/color-modes.js" %}"></script>
   <script src="{% static "wiki/js/jquery-3.6.0.min.js" %}"></script>
   <script src="{% static "wiki/js/core.js" %}"></script>
   <script src="{% static "wiki/js/respond.min.js" %}"></script>

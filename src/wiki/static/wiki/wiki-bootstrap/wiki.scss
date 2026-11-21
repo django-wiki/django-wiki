@@ -102,7 +102,13 @@ h1#article-title {font-size: 2.5em; margin-top: 0;}
      @extend .dropdown-toggle;
 }
 
-.wiki-article a.linknotfound {color: var(--bs-warning-text-emphasis);}
+// amber-700: still reads as a warning, 5.0:1 on white
+.wiki-article a.linknotfound {color: #b45309;}
+.wiki-home-icon {color: $info;}
+@include color-mode(dark) {
+    .wiki-article a.linknotfound {color: var(--bs-warning-text-emphasis);}
+    .wiki-home-icon {color: var(--bs-info-text-emphasis);}
+}
 
 .wiki-broken {
   color: darken($danger, 20%);
