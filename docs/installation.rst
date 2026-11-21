@@ -71,18 +71,25 @@ There are several applications that need be listed in ``settings.INSTALLED_APPS`
 See above in the 'Installing' section.
 
 There are a few outside packages required that are outside of this project:
-* `django_nyt <https://github.com/django-wiki/django-nyt>` - Notification System
-* `mptt <https://github.com/django-mptt/django-mptt>` - Modified Pre-order Traversal Tree
-* `sekizai <https://github.com/django-cms/django-sekizai>` - Allows 'placeholders' in template blocks
-* Thumbnail library - two to choose from. Don't ever let anyone tell you how to thumbnail 😉.
-  - `sorl.thumbnail <https://github.com/jazzband/sorl-thumbnail>`
-  - `easythumbnails <https://github.com/SmileyChris/easy-thumbnails>`
 
-NB! it's important to maintain the order due to database relational constraints:
+* `django_nyt <https://github.com/django-wiki/django-nyt>`_ - Notification System
+* `mptt <https://github.com/django-mptt/django-mptt>`_ - Modified Pre-order Traversal Tree
+* `sekizai <https://github.com/django-cms/django-sekizai>`_ - Allows 'placeholders' in template blocks
+* `django-compressor <https://github.com/django-compressor/django-compressor>`_ and
+  `django-libsass <https://github.com/torchbox/django-libsass>`_ - Compile the SCSS
+* Thumbnail library - two to choose from. Don't ever let anyone tell you how to thumbnail 😉.
+
+  - `sorl.thumbnail <https://github.com/jazzband/sorl-thumbnail>`_
+  - `easythumbnails <https://github.com/SmileyChris/easy-thumbnails>`_
+
+NB! it's important to maintain the order due to database relational constraints.
+``django.contrib.staticfiles`` is needed too, since django-compressor uses its
+finders to locate the wiki's SCSS sources:
 
 .. code-block:: python
 
     'django.contrib.sites.apps.SitesConfig',
+    'django.contrib.staticfiles',
     'django.contrib.humanize.apps.HumanizeConfig',
     'django_nyt.apps.DjangoNytConfig',
     'mptt',
@@ -131,21 +138,23 @@ to see the current default setting for this variable.
 
 Configure STATICFILES_FINDERS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. code-block:: python
 
-STATICFILES_FINDERS = (
-    'django.contrib.staticfiles.finders.FileSystemFinder',
-    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-    'compressor.finders.CompressorFinder',
-)
+    STATICFILES_FINDERS = (
+        'django.contrib.staticfiles.finders.FileSystemFinder',
+        'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+        'compressor.finders.CompressorFinder',
+    )
 
 Configure COMPRESS_PRECOMPILERS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. code-block:: python
 
-COMPRESS_PRECOMPILERS = (
-    ('text/x-scss', 'django_libsass.SassCompiler'),
-)
+    COMPRESS_PRECOMPILERS = (
+        ('text/x-scss', 'django_libsass.SassCompiler'),
+    )
 
 Database
 ~~~~~~~~

@@ -65,6 +65,10 @@ dependencies = [
     # extensions are used and 11.0's sole breaking change is in b64 (unused
     # here), so allow the 11.x series too.
     "pymdown-extensions>=10.5,<12",
+    # SCSS is compiled by django-compressor + django-libsass. 4.6 is the
+    # newest compressor that still supports Python 3.10 and Django 4.2.
+    "django-compressor>=4.6,<5",
+    "django-libsass>=0.9",
 ]
 dynamic = ["version"]
 

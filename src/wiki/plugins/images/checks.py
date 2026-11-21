@@ -1,3 +1,5 @@
+from importlib.util import find_spec
+
 from django.apps import apps
 from django.core.checks import Error
 
@@ -7,14 +9,7 @@ class Tags:
 
 
 def pillow_installed():
-    try:
-        import PIL
-        pil_version = PIL.__version__
-    except Exception as e:
-        print(e)
-        return False
-
-    return True
+    return find_spec("PIL") is not None
 
 
 def check_for_required_installed_apps(app_configs, **kwargs):
@@ -23,7 +18,8 @@ def check_for_required_installed_apps(app_configs, **kwargs):
     if not pillow_installed():
         errors.append(
             Error(
-                "Pillow is not installed. see https://github.com/django-wiki/django-wiki/blob/main/docs/installation.rst#pre-requisite-pillow", id="wiki_images.E002"
+                "Pillow is not installed. see https://github.com/django-wiki/django-wiki/blob/main/docs/installation.rst#pre-requisite-pillow",
+                id="wiki_images.E002",
             )
         )
 

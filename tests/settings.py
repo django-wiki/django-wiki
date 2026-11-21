@@ -23,6 +23,9 @@ INSTALLED_APPS = [
     "django.contrib.humanize.apps.HumanizeConfig",
     "django.contrib.sites.apps.SitesConfig",
     "django.contrib.messages",
+    # compressor only consults the staticfiles finders (and so finds
+    # wiki.scss inside the app) when staticfiles is installed
+    "django.contrib.staticfiles",
     "django_nyt.apps.DjangoNytConfig",
     "mptt",
     "sekizai",
@@ -71,13 +74,11 @@ TEMPLATES = [
 LOGIN_REDIRECT_URL = reverse_lazy("wiki:get", kwargs={"path": ""})
 
 STATICFILES_FINDERS = (
-    'django.contrib.staticfiles.finders.FileSystemFinder',
-    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-    'compressor.finders.CompressorFinder',
+    "django.contrib.staticfiles.finders.FileSystemFinder",
+    "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+    "compressor.finders.CompressorFinder",
 )
 
-COMPRESS_PRECOMPILERS = (
-    ('text/x-scss', 'django_libsass.SassCompiler'),
-)
+COMPRESS_PRECOMPILERS = (("text/x-scss", "django_libsass.SassCompiler"),)
 # For speed
 PASSWORD_HASHERS = ("django.contrib.auth.hashers.MD5PasswordHasher",)
