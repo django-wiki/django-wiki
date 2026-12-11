@@ -24,6 +24,8 @@ class ArticleMixin(TemplateResponseMixin):
                     articles__article__current_revision__deleted=False,
                     user_can_read=request.user,
                 ):
+                    if self.urlpath and child.parent_id == self.urlpath.pk:
+                        child.set_cached_ancestors_from_parent(self.urlpath)
                     self.children_slice.append(child)
             except AttributeError as e:
                 log.error(
