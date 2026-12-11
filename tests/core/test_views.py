@@ -2,9 +2,11 @@ import pprint
 
 from django.contrib.messages import constants
 from django.contrib.messages import get_messages
+from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import resolve_url
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import translation
 from django.utils.html import escape
 from django_functest import FuncBaseMixin
@@ -202,6 +204,24 @@ class ArticleViewViewTests(
         self.assertEqual(
             len(response.context["children_slice"]),
             wiki_settings.SHOW_MAX_CHILDREN,
+        )
+
+    def test_children_queries(self):
+        """The children menu does not run queries per child."""
+        parent = URLPath.create_urlpath(self.root, "parent", content="Parent")
+        URLPath.create_urlpath(parent, "child0", content="Child 0")
+        url = reverse("wiki:get", kwargs={"path": "parent/"})
+        self.client.get(url)
+        with CaptureQueriesContext(connection) as one_child:
+            self.client.get(url)
+
+        for idx in range(1, 6):
+            URLPath.create_urlpath(parent, f"child{idx}", content="Child")
+        with CaptureQueriesContext(connection) as six_children:
+            response = self.client.get(url)
+        self.assertEqual(len(six_children), len(one_child))
+        self.assertContains(
+            response, reverse("wiki:get", kwargs={"path": "parent/child5/"})
         )
 
 
@@ -869,6 +889,24 @@ class DirViewTests(
             {"query": "Test00"},
         )
         self.assertRegex(response.rendered_content, r"1 article")
+
+    def test_browse_queries(self):
+        """Listing the articles of a level does not run queries per article."""
+        parent = URLPath.create_urlpath(self.root, "parent", content="Parent")
+        URLPath.create_urlpath(parent, "child0", content="Child 0")
+        url = reverse("wiki:dir", kwargs={"path": "parent/"})
+        self.client.get(url)
+        with CaptureQueriesContext(connection) as one_child:
+            self.client.get(url)
+
+        for idx in range(1, 6):
+            URLPath.create_urlpath(parent, f"child{idx}", content="Child")
+        with CaptureQueriesContext(connection) as six_children:
+            response = self.client.get(url)
+        self.assertEqual(len(six_children), len(one_child))
+        self.assertContains(
+            response, reverse("wiki:get", kwargs={"path": "parent/child5/"})
+        )
 
 
 class SettingsViewTests(

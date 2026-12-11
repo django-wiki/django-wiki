@@ -116,6 +116,8 @@ class Article(models.Model):
 
     def get_children(self, max_num=None, user_can_read=None, **kwargs):
         """NB! This generator is expensive, so use it with care!!"""
+        from wiki.models.urlpath import URLPath
+
         cnt = 0
         for obj in self.articleforobject_set.filter(is_mptt=True):
             if user_can_read:
@@ -126,6 +128,8 @@ class Article(models.Model):
                 )
             else:
                 objects = obj.content_object.get_children().filter(**kwargs)
+            if issubclass(objects.model, URLPath):
+                objects = objects.select_related("article__current_revision")
             for child in objects.order_by(
                 "articles__article__current_revision__title"
             ):

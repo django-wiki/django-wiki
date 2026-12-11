@@ -107,9 +107,9 @@ class URLPath(MPTTModel):
         # "not self.pk": HACK needed till PR#591 is included in all supported django-mptt
         #   versions. Prevent accessing a deleted URLPath when deleting it from the admin
         #   interface.
-        if not self.pk or not self.get_ancestors().exists():
+        if not self.pk:
             self._cached_ancestors = []
-        if not hasattr(self, "_cached_ancestors"):
+        elif not hasattr(self, "_cached_ancestors"):
             self._cached_ancestors = list(
                 self.get_ancestors().select_related_common()
             )
@@ -127,13 +127,13 @@ class URLPath(MPTTModel):
 
     @property
     def path(self):
-        if not self.parent:
+        if self.parent_id is None:
             return ""
 
         # All ancestors except roots
         ancestors = list(
             filter(
-                lambda ancestor: ancestor.parent is not None,
+                lambda ancestor: ancestor.parent_id is not None,
                 self.cached_ancestors,
             )
         )
