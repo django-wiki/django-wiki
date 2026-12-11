@@ -30,6 +30,7 @@ class ArticleRevisionForm(forms.ModelForm):
 class ArticleRevisionAdmin(admin.ModelAdmin):
     form = ArticleRevisionForm
     list_display = ("title", "created", "modified", "user", "ip_address")
+    list_select_related = ("user",)
 
     class Media:
         js = editors.getEditorClass().AdminMedia.js
@@ -87,6 +88,7 @@ class URLPathAdmin(MPTTModelAdmin):
         "articles__article__modified",
     )
     list_display = ("__str__", "article", "get_created")
+    list_select_related = ("article__current_revision",)
     raw_id_fields = ("article",)
 
     def get_created(self, instance):
