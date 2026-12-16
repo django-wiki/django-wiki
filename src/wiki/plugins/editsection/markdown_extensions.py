@@ -125,6 +125,7 @@ class EditSectionProcessor(Treeprocessor):
 
     def add_links(self, node):
         headers = []
+        url_kwargs = None
         for child in list(node):
             match = self.HEADER_RE.match(child.tag.lower())
             if not match:
@@ -150,10 +151,10 @@ class EditSectionProcessor(Treeprocessor):
                 link.attrib["class"] = "article-edit-title-link"
 
                 # Build the URL
-                url_kwargs = self.md.article.get_url_kwargs()
-                url_kwargs["header"] = child.attrib["id"]
+                if url_kwargs is None:
+                    url_kwargs = self.md.article.get_url_kwargs()
                 link.attrib["href"] = reverse(
-                    "wiki:editsection", kwargs=url_kwargs
+                    "wiki:editsection", kwargs={**url_kwargs, "header": slug}
                 )
 
                 headers.append(
