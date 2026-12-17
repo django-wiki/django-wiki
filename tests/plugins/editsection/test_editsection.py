@@ -1,5 +1,7 @@
 import re
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django_functest import FuncBaseMixin
 from wiki.models import URLPath
@@ -89,6 +91,14 @@ class EditSectionTests(RequireRootArticleMixin, DjangoClientTestBase):
             "<"
         )
         self.assertRegex(response.rendered_content, expected)
+
+    def test_edit_link_queries_do_not_grow_with_headings(self):
+        with CaptureQueriesContext(connection) as one_heading:
+            self.root_article.render("# One")
+
+        with self.assertNumQueries(len(one_heading)):
+            output = self.root_article.render("# One\n\n# Two\n\n# Three")
+        self.assertEqual(output.count('class="article-edit-title-link"'), 3)
 
     def test_broken_content(self):
         # Regression test for https://github.com/django-wiki/django-wiki/issues/1094
