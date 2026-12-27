@@ -3,6 +3,7 @@ from io import BytesIO
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.urls import reverse
 from wiki.models import URLPath
+from wiki.plugins.attachments.markdown_extensions import AttachmentPreprocessor
 
 from ...base import ArticleWebTestUtils
 from ...base import DjangoClientTestBase
@@ -160,6 +161,17 @@ class AttachmentTests(
             r' title="Click to download test\.txt">\s*test\.txt\s*</a>'
         )
         self.assertRegex(output, expected)
+
+    def test_render_unrelated_brackets(self):
+        lines = ["Stack[size]", '[title:"literal"]']
+
+        self.assertEqual(AttachmentPreprocessor().run(lines), lines)
+
+    def test_render_attachment_next_to_unrelated_brackets(self):
+        output = self.get_article("[attachment:1] `Stack[size]`")
+
+        self.assertIn("attachments/download/1/", output)
+        self.assertIn("Stack[size]", output)
 
     def test_render_missing(self):
         output = self.get_article("[attachment:2]")

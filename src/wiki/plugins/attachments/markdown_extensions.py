@@ -41,10 +41,15 @@ class AttachmentPreprocessor(markdown.preprocessors.Preprocessor):
                 new_text.append(line)
                 continue
 
-            attachment_id = m.group("id").strip()
+            before = self.run([m.group("before")])[0]
+            attachment_id = m.group("id")
+            if attachment_id is None:
+                # A literal like Stack[size] can follow a real attachment.
+                new_text.append(before + line[m.end("before") :])
+                continue
+
             title = m.group("title")
             size = m.group("size")
-            before = self.run([m.group("before")])[0]
             after = self.run([m.group("after")])[0]
             try:
                 attachment = models.Attachment.objects.get(
